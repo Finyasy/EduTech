@@ -39,7 +39,9 @@
 .hero em { color: #386c53; }
 .hero p { margin: 1.2rem 0 1.5rem; font-size: clamp(1.05rem, 1.55vw, 1.3rem); max-width: 40ch; }
 .button { display: inline-flex; justify-content: center; gap: .75rem; min-height: 46px; border-radius: 2rem; padding: .6rem 1.3rem; background: var(--ink); color: white; font-weight: 650; }
-.art svg { display: block; width: 100%; height: auto; }
+.art { --wash: #f9e5aa; --edge: #91682c; max-width: 26rem; }
+.heroPatternText { margin-top: .75rem; font-size: 1.05rem; font-weight: 650; }
+.heroQuestion { display: grid; place-items: center; width: 1.45rem; height: 1.45rem; font-size: 1.45rem; font-weight: 750; line-height: 1; }
 .directory { border-block: 1px solid var(--line); padding-block: clamp(1.5rem, 3.8vw, 3rem); }
 .directory h2 { font-size: clamp(2.05rem, 3.6vw, 3.3rem); }
 .directory > p { margin-top: .5rem; }
@@ -77,7 +79,7 @@
 .note { margin-top: 1rem; font-size: .92rem; }
 .landingSection { --edge: #4d7364; --wash: #cae2d3; padding-block: clamp(2rem, 4.5vw, 4rem); border-bottom: 1px solid var(--line); }
 .landingSection h2 { font-size: clamp(2rem, 3.6vw, 3.2rem); margin-block: .65rem 1rem; }
-.hero h1 { font-size: clamp(2.4rem, 10vw, 6.35rem); }
+.hero h1 { font-size: clamp(2.125rem, 6vw, 4rem); }
 .sectionIntro { max-width: 62ch; margin-top: .5rem; }
 .pathwayGrid, .domainGrid, .previewGrid { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: .7rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .pathwayCard, .previewCard { display: block; height: 100%; min-height: 44px; border: 1px solid var(--line); border-top: 5px solid var(--edge); border-radius: .8rem; background: #fffdf7; padding: 1rem .9rem; }
