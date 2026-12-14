@@ -55,25 +55,25 @@ export default function HomePage() {
         </section>
 
         <section id="pathways" tabIndex={-1} aria-labelledby="pathways-title" className={s.landingSection}>
-          <div className={s.splitGrid}>
-            <div>
+          <div className={s.pathwaySplit}>
+            <div className={s.pathwayHead}>
               <p className={s.kicker}>Pathways</p>
               <h2 id="pathways-title">Start where curiosity leads</h2>
               <p className={s.sectionIntro}>These stages are readiness-based starting points, not rigid eligibility. Choose any path, return to a simpler example whenever it helps, and move on when a learner is ready.</p>
-              <ul className={s.pathwayGrid}>
-                {pathways.map((pathway) => (
-                  <li key={pathway.stage}>
-                    <a href={`#${pathway.path}`} data-path={pathway.path} className={s.pathwayCard}>
-                      <span className={s.cardStage}>{pathway.stage}</span>
-                      <span className={s.cardTitle}>{pathway.title}</span>
-                      <span className={s.cardBody}>{pathway.body}</span>
-                      <span className={s.cardAction} aria-hidden="true">Try it ↓</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
             </div>
-            <Image src="/images/mat-kids.jpg" width={800} height={1200} className={s.sectionImage} sizes="(max-width: 768px) 100vw, 50vw" alt="Two children sharing a tablet against a woven mat" />
+            <Image src="/images/mat-kids.jpg" width={800} height={1200} className={s.pathwayImage} sizes="(max-width: 768px) 100vw, 38vw" alt="Two children sharing a phone against a woven mat" />
+            <ul className={s.pathwayList}>
+              {pathways.map((pathway) => (
+                <li key={pathway.stage}>
+                  <a href={`#${pathway.path}`} data-path={pathway.path} className={s.pathwayRow}>
+                    <span className={s.cardStage}>{pathway.stage}</span>
+                    <span className={s.cardTitle}>{pathway.title}</span>
+                    <span className={s.cardBody}>{pathway.body}</span>
+                    <span className={s.cardAction} aria-hidden="true">Try it ↓</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 

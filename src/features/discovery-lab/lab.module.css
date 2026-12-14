@@ -46,7 +46,18 @@
 .button { display: inline-flex; justify-content: center; gap: .75rem; min-height: 46px; border-radius: 2rem; padding: .6rem 1.3rem; background: var(--ink); color: white; font-weight: 650; }
 .splitGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; margin-top: 2rem; }
 .splitGrid > * { min-width: 0; }
-.splitGrid .pathwayGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pathwaySplit { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); grid-template-areas: "head photo" "list photo"; column-gap: clamp(2rem, 5vw, 4rem); row-gap: 1rem; align-items: start; margin-top: 2rem; }
+.pathwayHead { grid-area: head; }
+.pathwayList { grid-area: list; list-style: none; margin: 0; padding: 0; }
+.pathwayImage { grid-area: photo; width: 100%; max-width: 26rem; height: auto; border-radius: 1.5rem; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+.pathwayRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 1rem; align-items: center; padding-block: 1.1rem; border-bottom: 1px solid var(--line); min-height: 44px; }
+.pathwayList li:first-child .pathwayRow { border-top: 1px solid var(--line); }
+.pathwayList li:last-child .pathwayRow { border-bottom: 0; }
+.pathwayRow .cardStage { grid-column: 1 / -1; }
+.pathwayRow .cardTitle { grid-column: 1; }
+.pathwayRow .cardBody { grid-column: 1; }
+.pathwayRow .cardAction { grid-column: 2; grid-row: 2; align-self: center; margin-top: 0; }
+.pathwayRow:focus-visible { outline: 3px solid #145fa6; outline-offset: 3px; }
 .sectionImage { width: 100%; height: auto; max-height: 600px; border-radius: 1.5rem; object-fit: cover; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
 .invitation { position: relative; overflow: hidden; color: #fffdf7; min-height: 400px; display: flex; align-items: center; justify-content: center; text-align: center; }
 .invitationBg { object-fit: cover; z-index: 0; }
@@ -95,8 +106,8 @@
 .landingSection h2 { font-size: clamp(2rem, 3.6vw, 3.2rem); margin-block: .65rem 1rem; }
 .hero h1 { font-size: clamp(2.125rem, 6vw, 4rem); }
 .sectionIntro { max-width: 62ch; margin-top: .5rem; }
-.pathwayGrid, .domainGrid, .previewGrid { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: .7rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.pathwayCard, .previewCard { display: block; height: 100%; min-height: 44px; border: 1px solid var(--line); border-top: 5px solid var(--edge); border-radius: .8rem; background: #fffdf7; padding: 1rem .9rem; }
+.domainGrid, .previewGrid { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: .7rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.previewCard { display: block; height: 100%; min-height: 44px; border: 1px solid var(--line); border-top: 5px solid var(--edge); border-radius: .8rem; background: #fffdf7; padding: 1rem .9rem; }
 .previewCard { font: inherit; color: inherit; text-align: left; width: 100%; cursor: pointer; }
 .previewCard[aria-selected="true"] { background: var(--wash); border-color: var(--edge); box-shadow: inset 0 0 0 1px var(--edge); }
 .previewCard[data-locked="true"] { border-color: var(--ink); }
@@ -115,14 +126,16 @@
 .footer a { text-decoration: underline; }
 @media (hover: hover) {
   .button:hover { background: #305949; }
-  .pathwayCard:hover, .previewCard:hover { background: var(--wash); border-color: var(--edge); }
+  .previewCard:hover { background: var(--wash); border-color: var(--edge); }
+  .pathwayRow:hover { background: var(--wash); }
+  .pathwayRow:hover .cardTitle { text-decoration: underline; text-underline-offset: .2em; }
   .bar a:hover, .reset:hover { text-decoration: underline; text-underline-offset: .18em; }
 }
 @media (min-width: 50rem) and (max-width: 69rem) {
-  .pathwayGrid, .domainGrid, .previewGrid { grid-template-columns: repeat(2, 1fr); }
+  .domainGrid, .previewGrid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 50rem) {
-  .pathwayGrid, .domainGrid, .previewGrid { grid-template-columns: repeat(2, 1fr); }
+  .domainGrid, .previewGrid { grid-template-columns: repeat(2, 1fr); }
   .howGrid { grid-template-columns: 1fr; }
   .labPanelGrid { grid-template-columns: 1fr; }
 }
@@ -134,11 +147,12 @@
   .splitGrid img { order: -1; }
   .heroInner { grid-template-columns: 1fr; gap: 2rem; }
   .heroText { max-width: none; }
+  .pathwaySplit { grid-template-columns: 1fr; grid-template-areas: "head" "photo" "list"; row-gap: 1.5rem; }
+  .pathwayImage { max-width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 1rem; }
 }
 @media (max-width: 39rem) {
   .bar { flex-wrap: wrap; gap: 0 .9rem; padding-block: .35rem; }
   .bar nav { column-gap: 1rem; }
   .bar .signIn { border: 0; padding: 0; }
-  .pathwayGrid, .domainGrid, .previewGrid { grid-template-columns: 1fr; }
-  .splitGrid .pathwayGrid { grid-template-columns: 1fr; }
+  .domainGrid, .previewGrid { grid-template-columns: 1fr; }
 }
