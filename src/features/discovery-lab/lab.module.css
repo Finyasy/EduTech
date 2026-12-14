@@ -55,6 +55,7 @@
 .pathwayList li:last-child .pathwayRow { border-bottom: 0; }
 .pathwayRow .cardStage { grid-column: 1 / -1; }
 .pathwayRow .cardTitle { grid-column: 1; }
+.pathwayRow .cardTitle { font: 650 1.35rem var(--font-display); }
 .pathwayRow .cardBody { grid-column: 1; }
 .pathwayRow .cardAction { grid-column: 2; grid-row: 2; align-self: center; margin-top: 0; }
 .pathwayRow:focus-visible { outline: 3px solid #145fa6; outline-offset: 3px; }
@@ -127,9 +128,13 @@
 @media (hover: hover) {
   .button:hover { background: #305949; }
   .previewCard:hover { background: var(--wash); border-color: var(--edge); }
-  .pathwayRow:hover { background: var(--wash); }
+  .pathwayRow:hover { background: var(--wash); box-shadow: inset 4px 0 0 var(--edge); padding-inline: .75rem; margin-inline: -.75rem; }
   .pathwayRow:hover .cardTitle { text-decoration: underline; text-underline-offset: .2em; }
   .bar a:hover, .reset:hover { text-decoration: underline; text-underline-offset: .18em; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pathwayRow .cardAction { transition: transform .18s ease; }
+  .pathwayRow:hover .cardAction { transform: translateY(3px); }
 }
 @media (min-width: 50rem) and (max-width: 69rem) {
   .domainGrid, .previewGrid { grid-template-columns: repeat(2, 1fr); }
