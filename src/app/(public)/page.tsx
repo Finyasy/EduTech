@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Apple, ArrowDown, ArrowDownRight, Asterisk, Footprints, Shapes, Workflow } from "lucide-react";
-import ActivityExperiment from "@/features/discovery-lab/components/ActivityExperiment";
-import DiscoveryLabPreview from "@/components/public/DiscoveryLabPreview";
+import { ArrowDown, Asterisk } from "lucide-react";
+import DiscoveryLabPlayer from "@/features/discovery-lab/components/DiscoveryLabPlayer";
 import { activities } from "@/features/discovery-lab/content/activities";
 import s from "@/features/discovery-lab/lab.module.css";
 
@@ -11,8 +10,6 @@ export const metadata: Metadata = {
   title: "Discovery Lab | SomaSpark",
   description: "Play with patterns, try a number machine and explore how examples help a sorter. Four hands-on activities for learners and caregivers.",
 };
-
-const icons = { discover: Shapes, explore: Footprints, build: Workflow, create: Apple };
 
 const pathways = [
   { stage: "Under 3", title: "First discoveries", body: "Caregiver-led shared physical play away from the screen: pointing, tracing and taking turns together.", path: "discover" },
@@ -31,7 +28,7 @@ const domains = [
 export default function HomePage() {
   return (
     <div className={s.home}>
-      <a className={s.skip} href="#main">Skip to activities</a>
+      <a className={s.skip} href="#lab-preview">Skip to Discovery Lab</a>
       <header className={s.header}>
         <div className={s.bar}>
           <Link href="/" className={s.brand} prefetch={false}><Asterisk aria-hidden="true" />SomaSpark</Link>
@@ -49,7 +46,7 @@ export default function HomePage() {
           <div className={s.heroText}>
             <h1 id="hero-title">Small discoveries. Extraordinary possibilities.</h1>
             <p>SomaSpark helps children explore mathematics, computational thinking, coding and AI literacy by noticing, making and explaining — through play, not memorisation.</p>
-            <a className={s.button} href="#activities">Choose an activity <ArrowDown aria-hidden="true" size={18} /></a>
+            <a className={s.button} href="#lab-preview">Choose an activity <ArrowDown aria-hidden="true" size={18} /></a>
           </div>
           <Image src="/images/hero-kids.jpg" width={1200} height={800} className={s.heroImage} priority sizes="(max-width: 768px) 100vw, 1000px" alt="Children laughing around a laptop under a tree" />
         </section>
@@ -63,11 +60,11 @@ export default function HomePage() {
               <ul className={s.pathwayGrid}>
                 {pathways.map((pathway) => (
                   <li key={pathway.stage}>
-                    <a href="#activities" data-path={pathway.path} className={s.pathwayCard}>
+                    <a href={`#${pathway.path}`} data-path={pathway.path} className={s.pathwayCard}>
                       <span className={s.cardStage}>{pathway.stage}</span>
                       <span className={s.cardTitle}>{pathway.title}</span>
                       <span className={s.cardBody}>{pathway.body}</span>
-                      <span className={s.cardAction} aria-hidden="true">See the activities ↓</span>
+                      <span className={s.cardAction} aria-hidden="true">Try it ↓</span>
                     </a>
                   </li>
                 ))}
@@ -119,8 +116,8 @@ export default function HomePage() {
         <section id="lab-preview" tabIndex={-1} aria-labelledby="lab-preview-title" className={s.landingSection}>
           <p className={s.kicker}>Hands-on</p>
           <h2 id="lab-preview-title">Discovery Lab</h2>
-          <p className={s.sectionIntro}>Four short activities below. Choose one, try an answer, and take the idea into physical play together.</p>
-          <DiscoveryLabPreview />
+          <p className={s.sectionIntro}>Four short activities. Hover to preview one, click or tap to lock it in, then try an answer and take the idea into physical play together.</p>
+          <DiscoveryLabPlayer activities={activities} />
         </section>
 
         <section id="guidance" tabIndex={-1} aria-labelledby="guidance-title" className={s.landingSection}>
@@ -143,36 +140,6 @@ export default function HomePage() {
             </div>
           </div>
         </section>
-        <section id="activities" aria-labelledby="activities-title" tabIndex={-1} className={s.directory}>
-          <h2 id="activities-title">Pick your starting point</h2>
-          <p>Follow your curiosity. Each activity is open to try without signing in.</p>
-          <nav aria-label="Discovery pathways" className={s.paths}>
-            {activities.map(activity => {
-              const Icon = icons[activity.id];
-              return (
-                <a key={activity.id} href={`#${activity.id}`} data-path={activity.id}>
-                  <span className={s.tile}><Icon aria-hidden="true" size={26} /></span>
-                  <span><strong className={s.pathName}>{activity.id}</strong><span>{activity.title}</span></span>
-                  <ArrowDownRight aria-hidden="true" size={19} />
-                </a>
-              );
-            })}
-          </nav>
-        </section>
-        {activities.map(activity => (
-          <section key={activity.id} data-path={activity.id} id={activity.id} tabIndex={-1}
-            aria-labelledby={`${activity.id}-title`} className={s.station}>
-            <div className={s.brief}>
-              <p className={s.kicker}>{activity.id}</p>
-              <h2 id={`${activity.id}-title`}>{activity.title}</h2>
-              <p>{activity.objective}</p>
-              <p id={`${activity.id}-instruction`}>{activity.instruction}</p>
-              {activity.id === "discover" && <p>For children under three, a caregiver can lead the paper-and-pointing game below, away from the screen.</p>}
-              <details><summary>Try it away from the screen</summary><p>{activity.extension}</p></details>
-            </div>
-            <ActivityExperiment activity={activity} />
-          </section>
-        ))}
         <section id="invitation" tabIndex={-1} aria-labelledby="invitation-title" className={`${s.landingSection} ${s.invitation}`}>
           <Image src="/images/community-kids.jpg" width={1200} height={600} className={s.bannerImage} sizes="100vw" alt="Children gathered around a laptop outside a traditional homestead" />
           <p className={s.kicker}>Begin</p>
@@ -181,7 +148,7 @@ export default function HomePage() {
           <a className={s.button} href="#discover">Start with Discover <ArrowDown aria-hidden="true" size={18} /></a>
         </section>
       </main>
-      <footer className={s.footer}><span>SomaSpark Discovery Lab</span><a href="#activities">Back to activities ↑</a></footer>
+      <footer className={s.footer}><span>SomaSpark Discovery Lab</span><a href="#lab-preview">Back to Discovery Lab ↑</a></footer>
     </div>
   );
 }
