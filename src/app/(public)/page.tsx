@@ -44,12 +44,14 @@ export default function HomePage() {
       </header>
       <main id="main" tabIndex={-1} className={s.main}>
         <section className={s.hero} aria-labelledby="hero-title">
-          <div className={s.heroText}>
-            <h1 id="hero-title">Small discoveries. Extraordinary possibilities.</h1>
-            <p>SomaSpark helps children explore mathematics, computational thinking, coding and AI literacy by noticing, making and explaining — through play, not memorisation.</p>
-            <a className={s.button} href="#lab-preview">Choose an activity <ArrowDown aria-hidden="true" size={18} /></a>
+          <div className={s.heroInner}>
+            <div className={s.heroText}>
+              <h1 id="hero-title">Small discoveries. Extraordinary possibilities.</h1>
+              <p>SomaSpark helps children explore mathematics, computational thinking, coding and AI literacy by noticing, making and explaining — through play, not memorisation.</p>
+              <a className={s.button} href="#lab-preview">Choose an activity <ArrowDown aria-hidden="true" size={18} /></a>
+            </div>
+            <Image src="/images/hero-kids.jpg" width={1200} height={800} className={s.heroImage} priority sizes="(max-width: 768px) 100vw, 600px" alt="Children laughing around a laptop under a tree" />
           </div>
-          <Image src="/images/hero-kids.jpg" width={1200} height={800} className={s.heroImage} priority sizes="(max-width: 768px) 100vw, 1000px" alt="Children laughing around a laptop under a tree" />
         </section>
 
         <section id="pathways" tabIndex={-1} aria-labelledby="pathways-title" className={s.landingSection}>

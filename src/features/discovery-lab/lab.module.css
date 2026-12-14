@@ -27,10 +27,12 @@
 .bar nav { flex-wrap: wrap; gap: clamp(.75rem, 2.7vw, 2.5rem); font-weight: 650; font-size: .92rem; }
 .bar a, .footer a { min-height: 44px; display: inline-flex; align-items: center; }
 .signIn { border: 1px solid var(--ink); border-radius: 2rem; padding-inline: 1.2rem; }
-.hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2.5rem; padding-block: clamp(2rem, 5.5vw, 5rem); }
-.heroText { max-width: 800px; margin: 0 auto; }
-.heroText p { margin-inline: auto; }
-.heroImage { width: 100%; max-width: 1000px; height: auto; border-radius: 1.5rem; object-fit: cover; box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+.hero { padding-block: clamp(2rem, 4vw, 3.5rem); }
+.heroInner { display: grid; grid-template-columns: 0.95fr 1.05fr; align-items: center; gap: clamp(2rem, 5vw, 4rem); max-width: 1200px; margin-inline: auto; }
+.heroText { max-width: 38rem; text-align: left; }
+.heroText h1 { font-size: clamp(2.125rem, 6vw, 4rem); }
+.heroText .button { margin-top: 1.5rem; }
+.heroImage { width: 100%; max-width: none; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 1.5rem; box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
 .hero h1, .home h2 {
   font-family: Georgia, "Times New Roman", serif;
   line-height: 1.02;
@@ -40,7 +42,7 @@
 }
 .hero h1 { font-size: clamp(3.4rem, 6.2vw, 6.35rem); }
 .hero em { color: #386c53; }
-.hero p { margin: 1.2rem 0 1.5rem; font-size: clamp(1.05rem, 1.55vw, 1.3rem); max-width: 40ch; }
+.hero p { margin: 1.25rem 0 0; font-size: clamp(1.05rem, 1.55vw, 1.3rem); max-width: 55ch; text-align: left; line-height: 1.65; }
 .button { display: inline-flex; justify-content: center; gap: .75rem; min-height: 46px; border-radius: 2rem; padding: .6rem 1.3rem; background: var(--ink); color: white; font-weight: 650; }
 .splitGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; margin-top: 2rem; }
 .splitGrid > * { min-width: 0; }
@@ -122,7 +124,6 @@
 @media (max-width: 50rem) {
   .pathwayGrid, .domainGrid, .previewGrid { grid-template-columns: repeat(2, 1fr); }
   .howGrid { grid-template-columns: 1fr; }
-  .hero { gap: 1.5rem; }
   .labPanelGrid { grid-template-columns: 1fr; }
 }
 @media (hover: none) {
@@ -131,6 +132,8 @@
 @media (max-width: 768px) {
   .splitGrid { grid-template-columns: 1fr; }
   .splitGrid img { order: -1; }
+  .heroInner { grid-template-columns: 1fr; gap: 2rem; }
+  .heroText { max-width: none; }
 }
 @media (max-width: 39rem) {
   .bar { flex-wrap: wrap; gap: 0 .9rem; padding-block: .35rem; }
