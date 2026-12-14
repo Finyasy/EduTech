@@ -114,10 +114,10 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="lab-preview" tabIndex={-1} aria-labelledby="lab-preview-title" className={s.landingSection}>
+        <section id="lab-preview" tabIndex={-1} aria-labelledby="lab-preview-title" className={`${s.landingSection} ${s.labPreviewTight}`}>
           <p className={s.kicker}>Hands-on</p>
           <h2 id="lab-preview-title">Discovery Lab</h2>
-          <p className={s.sectionIntro}>Four short activities. Hover to preview one, click or tap to lock it in, then try an answer and take the idea into physical play together.</p>
+          <p className={s.sectionIntro}>Four short activities. Choose one, try an answer, and take the idea into physical play together.</p>
           <DiscoveryLabPlayer activities={activities} />
         </section>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Apple, Footprints, Lock, Shapes, Workflow } from "lucide-react";
 import ActivityExperiment from "./ActivityExperiment";
 import type { Activity } from "../types";
@@ -14,16 +14,16 @@ function isActivityId(value: string): value is ActivityId {
 }
 
 /**
- * Tabbed Discovery Lab player. Hover or focus previews an activity;
- * click or tap locks it so the panel stays while the learner plays.
+ * Tabbed Discovery Lab player. Click or tap a card to show and lock
+ * its activity; click the locked card again to return to the placeholder.
  */
 export default function DiscoveryLabPlayer({ activities }: { activities: readonly Activity[] }) {
-  const [activeId, setActiveId] = useState<ActivityId>("discover");
+  const [activeId, setActiveId] = useState<ActivityId | null>(null);
   const [lockedId, setLockedId] = useState<ActivityId | null>(null);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const shownId = lockedId ?? activeId;
-  const shown = activities.find((activity) => activity.id === shownId) ?? activities[0]!;
+  const shown = shownId ? activities.find((activity) => activity.id === shownId) : undefined;
   const isLocked = lockedId !== null;
 
   useEffect(() => {
@@ -39,17 +39,14 @@ export default function DiscoveryLabPlayer({ activities }: { activities: readonl
     return () => window.removeEventListener("hashchange", selectFromHash);
   }, []);
 
-  function preview(id: ActivityId) {
-    if (!lockedId) setActiveId(id);
-  }
-
-  function previewFromPointer(event: PointerEvent<HTMLButtonElement>, id: ActivityId) {
-    if (event.pointerType === "mouse") preview(id);
-  }
-
   function toggleLock(id: ActivityId) {
-    setActiveId(id);
-    setLockedId((current) => (current === id ? null : id));
+    if (lockedId === id) {
+      setLockedId(null);
+      setActiveId(null);
+    } else {
+      setActiveId(id);
+      setLockedId(id);
+    }
   }
 
   function moveTab(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -60,14 +57,14 @@ export default function DiscoveryLabPlayer({ activities }: { activities: readonl
     if (event.key === "End") next = activities.length - 1;
     if (next === null) return;
     event.preventDefault();
-    const target = activities[next]!;
-    preview(target.id);
     tabRefs.current[next]?.focus();
   }
 
-  const announcement = isLocked
-    ? `${shown.title} is locked. Click its card again to browse the others.`
-    : `Showing ${shown.title}. Click or tap a card to stay on this activity.`;
+  const announcement = !shown
+    ? "Pick an activity above to try it."
+    : isLocked
+      ? `${shown.title} is locked. Click its card again to browse the others.`
+      : `Showing ${shown.title}. Click or tap a card to stay on this activity.`;
 
   return (
     <>
@@ -82,13 +79,11 @@ export default function DiscoveryLabPlayer({ activities }: { activities: readonl
               type="button"
               role="tab"
               id={`tab-${activity.id}`}
-              aria-selected={shown.id === activity.id}
+              aria-selected={shown?.id === activity.id}
               aria-controls="lab-panel"
               data-path={activity.id}
               data-locked={locked}
               className={s.previewCard}
-              onPointerEnter={(event) => previewFromPointer(event, activity.id)}
-              onFocus={() => preview(activity.id)}
               onClick={() => toggleLock(activity.id)}
               onKeyDown={(event) => moveTab(event, index)}
             >
@@ -107,23 +102,31 @@ export default function DiscoveryLabPlayer({ activities }: { activities: readonl
 
       <p className={s.srOnly} aria-live="polite">{announcement}</p>
 
-      <div
-        role="tabpanel"
-        id="lab-panel"
-        aria-labelledby={`tab-${shown.id}`}
-        tabIndex={0}
-        data-path={shown.id}
-        className={s.labPanel}
-      >
-        <div className={s.labPanelGrid} key={shown.id}>
-          <div className={s.brief}>
-            <p id={`${shown.id}-instruction`}>{shown.instruction}</p>
-            {shown.id === "discover" && <p>For children under three, a caregiver can lead the paper-and-pointing game below, away from the screen.</p>}
-            <details><summary>Try it away from the screen</summary><p>{shown.extension}</p></details>
+      {shown ? (
+        <div
+          role="tabpanel"
+          id="lab-panel"
+          aria-labelledby={`tab-${shown.id}`}
+          tabIndex={0}
+          data-path={shown.id}
+          className={s.labPanel}
+        >
+          <div className={s.labPanelGrid} key={shown.id}>
+            <div className={s.brief}>
+              <p id={`${shown.id}-instruction`}>{shown.instruction}</p>
+              {shown.id === "discover" && <p>For children under three, a caregiver can lead the paper-and-pointing game below, away from the screen.</p>}
+              <details><summary>Try it away from the screen</summary><p>{shown.extension}</p></details>
+            </div>
+            <ActivityExperiment key={shown.id} activity={shown} />
           </div>
-          <ActivityExperiment key={shown.id} activity={shown} />
         </div>
-      </div>
+      ) : (
+        <div role="tabpanel" id="lab-panel" aria-labelledby={lockedId ? `tab-${lockedId}` : undefined} tabIndex={0} className={s.labPanel}>
+          <div className={s.labPlaceholder}>
+            <p>Pick an activity above to try it.</p>
+          </div>
+        </div>
+      )}
     </>
   );
 }

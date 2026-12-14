@@ -1,48 +1,60 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import DiscoveryLabPlayer from "@/features/discovery-lab/components/DiscoveryLabPlayer";
 import { activities } from "@/features/discovery-lab/content/activities";
 
 describe("DiscoveryLabPlayer tabs", () => {
-  it("previews on hover, locks on click with a badge, and unlocks on a second click", async () => {
+  it("shows a placeholder by default and loads an activity only on click", async () => {
     const user = userEvent.setup();
-    render(<DiscoveryLabPlayer activities={activities} />);
+    const { container } = render(<DiscoveryLabPlayer activities={activities} />);
 
-    expect(screen.getByRole("tabpanel")).toBeVisible();
-    expect(screen.getByRole("radio", { name: "Circle" })).toBeVisible();
-    const form = document.querySelector("form")!;
-    expect(form).toHaveAttribute("aria-describedby", "discover-instruction");
-    expect(document.getElementById("discover-instruction")).not.toBeNull();
-
-    await user.hover(screen.getByRole("tab", { name: /Number steps/i }));
-    expect(screen.getByRole("radio", { name: "10" })).toBeVisible();
+    const panel = screen.getByRole("tabpanel");
+    expect(panel).toBeVisible();
+    expect(within(panel).getByText("Pick an activity above to try it.")).toBeVisible();
+    expect(container.querySelector("[aria-live]")).toHaveTextContent("Pick an activity above to try it.");
+    expect(document.querySelector("form")).toBeNull();
     expect(screen.queryByRole("radio", { name: "Circle" })).toBeNull();
+    for (const tab of screen.getAllByRole("tab")) expect(tab).toHaveAttribute("aria-selected", "false");
 
     await user.click(screen.getByRole("tab", { name: /Number steps/i }));
+    expect(screen.getByRole("radio", { name: "10" })).toBeVisible();
     const lockedTab = screen.getByRole("tab", { name: /Number steps/i });
     expect(lockedTab).toHaveAttribute("data-locked", "true");
-    expect(screen.getByText("Locked")).toBeVisible();
-
-    await user.hover(screen.getByRole("tab", { name: /Apple sorter/i }));
-    expect(screen.getByRole("radio", { name: "10" })).toBeVisible();
+    expect(lockedTab).toHaveAttribute("aria-selected", "true");
+    expect(within(lockedTab).getByText("Locked")).toBeVisible();
+    expect(container.querySelector("[aria-live]")).toHaveTextContent("Number steps is locked. Click its card again to browse the others.");
+    const form = document.querySelector("form")!;
+    expect(form).toHaveAttribute("aria-describedby", "explore-instruction");
+    expect(document.getElementById("explore-instruction")).not.toBeNull();
 
     await user.click(screen.getByRole("tab", { name: /Number steps/i }));
     expect(screen.getByRole("tab", { name: /Number steps/i })).toHaveAttribute("data-locked", "false");
-    await user.hover(screen.getByRole("tab", { name: /Apple sorter/i }));
-    expect(screen.getByRole("checkbox", { name: "Large red apple" })).toBeVisible();
+    expect(within(screen.getByRole("tabpanel")).getByText("Pick an activity above to try it.")).toBeVisible();
+    expect(document.querySelector("form")).toBeNull();
+    expect(screen.queryByRole("radio", { name: "10" })).toBeNull();
   });
 
-  it("ignores touch pointer enter and locks on tap click", async () => {
+  it("does not change the panel on hover, touch enter, or arrow-key focus", async () => {
     const user = userEvent.setup();
     render(<DiscoveryLabPlayer activities={activities} />);
 
-    fireEvent.pointerEnter(screen.getByRole("tab", { name: /Apple sorter/i }), { pointerType: "touch" });
-    expect(screen.getByRole("radio", { name: "Circle" })).toBeVisible();
+    await user.hover(screen.getByRole("tab", { name: /Apple sorter/i }));
+    expect(within(screen.getByRole("tabpanel")).getByText("Pick an activity above to try it.")).toBeVisible();
+    expect(document.querySelector("form")).toBeNull();
 
-    await user.click(screen.getByRole("tab", { name: /Apple sorter/i }));
-    expect(screen.getByRole("checkbox", { name: "Large red apple" })).toBeVisible();
-    expect(screen.getByText("Locked")).toBeVisible();
+    fireEvent.pointerEnter(screen.getByRole("tab", { name: /Number machine/i }), { pointerType: "touch" });
+    expect(document.querySelector("form")).toBeNull();
+
+    const first = screen.getByRole("tab", { name: /Shape trail/i });
+    first.focus();
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("tab", { name: /Number steps/i })).toHaveFocus();
+    expect(within(screen.getByRole("tabpanel")).getByText("Pick an activity above to try it.")).toBeVisible();
+    expect(document.querySelector("form")).toBeNull();
+
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("radio", { name: "10" })).toBeVisible();
   });
 
   it("keeps the lock and activity when the form is reset", async () => {

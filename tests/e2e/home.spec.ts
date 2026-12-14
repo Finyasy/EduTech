@@ -8,6 +8,8 @@ test("a signed-out visitor can choose a pathway, play by keyboard and reset", as
   await expect(page).toHaveURL(/#lab-preview$/);
   await expect(page.locator("#lab-preview")).toBeInViewport();
   await expect(page.locator("#activities")).toHaveCount(0);
+  await expect(page.getByRole("tabpanel")).toContainText("Pick an activity above to try it.");
+  await expect(page.getByRole("tabpanel").locator("form")).toHaveCount(0);
 
   await page.locator('#pathways a[href="#build"]').click();
   await expect(page).toHaveURL(/#build$/);
@@ -16,17 +18,25 @@ test("a signed-out visitor can choose a pathway, play by keyboard and reset", as
   await expect(page.getByRole("tab", { name: /Number machine/i })).toHaveAttribute("data-locked", "true");
   await expect(page.getByRole("tab", { name: /Number machine/i })).toContainText("Locked");
 
-  await page.getByRole("tab", { name: /Number steps/i }).hover();
-  await expect(page.getByRole("tabpanel", { name: /Number machine/i })).toBeVisible();
-
   await page.getByRole("tab", { name: /Number machine/i }).click();
+  await expect(page.getByRole("tabpanel")).toContainText("Pick an activity above to try it.");
+  await expect(page.getByRole("tabpanel").locator("form")).toHaveCount(0);
+
+  await page.getByRole("tab", { name: /Number steps/i }).click();
+  await expect(page.getByRole("tabpanel", { name: /Number steps/i })).toBeVisible();
+  await expect(page.getByRole("tab", { name: /Number steps/i })).toHaveAttribute("data-locked", "true");
+
   await page.getByRole("tab", { name: /Apple sorter/i }).hover();
-  await expect(page.getByRole("tabpanel", { name: /Apple sorter/i })).toBeVisible();
+  await expect(page.getByRole("tabpanel", { name: /Number steps/i })).toBeVisible();
 
   await page.locator('#guidance a[href="/courses"]').click();
   await expect(page).toHaveURL(/\/courses$/);
-  await page.goto("/");
 
+  await page.goto("/#create");
+  await expect(page.getByRole("tabpanel", { name: /Apple sorter/i })).toBeVisible();
+  await expect(page.getByRole("tab", { name: /Apple sorter/i })).toHaveAttribute("data-locked", "true");
+
+  await page.goto("/");
   await page.getByRole("tab", { name: /Shape trail/i }).click();
   const trail = page.getByRole("tabpanel", { name: /Shape trail/i });
   await trail.getByRole("radio", { name: "Circle" }).focus();

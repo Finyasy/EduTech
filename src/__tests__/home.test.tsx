@@ -22,22 +22,19 @@ it("offers a signed-out lab with tabbed playable activities and library, teacher
   const lab = document.getElementById("lab-preview")!;
   const tabs = within(lab).getAllByRole("tab");
   expect(tabs).toHaveLength(4);
-  expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+  for (const tab of tabs) expect(tab).toHaveAttribute("aria-selected", "false");
   expect(within(lab).getByRole("tabpanel")).toBeVisible();
+  expect(within(within(lab).getByRole("tabpanel")).getByText("Pick an activity above to try it.")).toBeVisible();
+  expect(within(lab).queryByRole("radio", { name: "Circle" })).toBeNull();
+
+  await user.click(screen.getByRole("tab", { name: /Shape trail/i }));
   expect(within(lab).getByRole("radio", { name: "Circle" })).toBeVisible();
+  expect(screen.getByRole("tab", { name: /Shape trail/i })).toHaveAttribute("aria-selected", "true");
+  expect(within(screen.getByRole("tab", { name: /Shape trail/i })).getByText("Locked")).toBeVisible();
 
-  await user.hover(screen.getByRole("tab", { name: /Number machine/i }));
-  expect(within(lab).getByRole("radio", { name: "Add 3, then multiply by 2" })).toBeVisible();
-  expect(screen.getByRole("tab", { name: /Number machine/i })).toHaveAttribute("aria-selected", "true");
-
-  await user.click(screen.getByRole("tab", { name: /Number steps/i }));
-  expect(within(screen.getByRole("tab", { name: /Number steps/i })).getByText("Locked")).toBeVisible();
-  await user.hover(screen.getByRole("tab", { name: /Apple sorter/i }));
-  expect(within(lab).getByRole("radio", { name: "10" })).toBeVisible();
-
-  await user.click(screen.getByRole("tab", { name: /Number steps/i }));
-  await user.hover(screen.getByRole("tab", { name: /Apple sorter/i }));
-  expect(within(lab).getByRole("checkbox", { name: "Large red apple" })).toBeVisible();
+  await user.click(screen.getByRole("tab", { name: /Shape trail/i }));
+  expect(within(lab).queryByRole("radio", { name: "Circle" })).toBeNull();
+  expect(within(within(lab).getByRole("tabpanel")).getByText("Pick an activity above to try it.")).toBeVisible();
 
   expect(within(document.getElementById("guidance")!).getByRole("link", { name: "Browse courses" })).toHaveAttribute("href", "/courses");
   const ids = [...container.querySelectorAll("[id]")].map(el => el.id);
