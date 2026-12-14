@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Apple, Footprints, Lock, Shapes, Workflow } from "lucide-react";
 import ActivityExperiment from "./ActivityExperiment";
 import type { Activity } from "../types";
@@ -14,24 +14,23 @@ function isActivityId(value: string): value is ActivityId {
 }
 
 /**
- * Tabbed Discovery Lab player. Click or tap a card to show and lock
- * its activity; click the locked card again to return to the placeholder.
+ * Tabbed Discovery Lab player. Hovering a card previews its activity
+ * in a panel below; click or tap locks it, and the panel hides when idle.
  */
 export default function DiscoveryLabPlayer({ activities }: { activities: readonly Activity[] }) {
-  const [activeId, setActiveId] = useState<ActivityId | null>(null);
+  const [hoverId, setHoverId] = useState<ActivityId | null>(null);
   const [lockedId, setLockedId] = useState<ActivityId | null>(null);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
-  const shownId = lockedId ?? activeId;
+  const shownId = lockedId ?? hoverId;
   const shown = shownId ? activities.find((activity) => activity.id === shownId) : undefined;
-  const isLocked = lockedId !== null;
 
   useEffect(() => {
     function selectFromHash() {
       const hash = window.location.hash.slice(1);
       if (!isActivityId(hash)) return;
-      setActiveId(hash);
       setLockedId(hash);
+      setHoverId(null);
       document.getElementById("lab-preview")?.scrollIntoView();
     }
     selectFromHash();
@@ -42,11 +41,19 @@ export default function DiscoveryLabPlayer({ activities }: { activities: readonl
   function toggleLock(id: ActivityId) {
     if (lockedId === id) {
       setLockedId(null);
-      setActiveId(null);
+      setHoverId(null);
     } else {
-      setActiveId(id);
       setLockedId(id);
+      setHoverId(null);
     }
+  }
+
+  function previewFromPointer(event: PointerEvent<HTMLButtonElement>, id: ActivityId) {
+    if (event.pointerType === "mouse" && !lockedId) setHoverId(id);
+  }
+
+  function leaveZone(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType === "mouse" && !lockedId) setHoverId(null);
   }
 
   function moveTab(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -60,14 +67,14 @@ export default function DiscoveryLabPlayer({ activities }: { activities: readonl
     tabRefs.current[next]?.focus();
   }
 
-  const announcement = !shown
-    ? "Pick an activity above to try it."
-    : isLocked
-      ? `${shown.title} is locked. Click its card again to browse the others.`
-      : `Showing ${shown.title}. Click or tap a card to stay on this activity.`;
+  const announcement = shown && lockedId
+    ? `${shown.title} is locked. Click its card again to browse the others.`
+    : shown
+      ? `Previewing ${shown.title}. Click to keep it.`
+      : "";
 
   return (
-    <>
+    <div className={s.playerZone} onPointerLeave={leaveZone}>
       <div role="tablist" aria-label="Discovery Lab activities" className={s.previewGrid}>
         {activities.map((activity, index) => {
           const Icon = icons[activity.id];
@@ -80,10 +87,11 @@ export default function DiscoveryLabPlayer({ activities }: { activities: readonl
               role="tab"
               id={`tab-${activity.id}`}
               aria-selected={shown?.id === activity.id}
-              aria-controls="lab-panel"
+              aria-controls={shown ? "lab-panel" : undefined}
               data-path={activity.id}
               data-locked={locked}
               className={s.previewCard}
+              onPointerEnter={(event) => previewFromPointer(event, activity.id)}
               onClick={() => toggleLock(activity.id)}
               onKeyDown={(event) => moveTab(event, index)}
             >
@@ -102,7 +110,7 @@ export default function DiscoveryLabPlayer({ activities }: { activities: readonl
 
       <p className={s.srOnly} aria-live="polite">{announcement}</p>
 
-      {shown ? (
+      {shown && (
         <div
           role="tabpanel"
           id="lab-panel"
@@ -120,13 +128,7 @@ export default function DiscoveryLabPlayer({ activities }: { activities: readonl
             <ActivityExperiment key={shown.id} activity={shown} />
           </div>
         </div>
-      ) : (
-        <div role="tabpanel" id="lab-panel" aria-labelledby={lockedId ? `tab-${lockedId}` : undefined} tabIndex={0} className={s.labPanel}>
-          <div className={s.labPlaceholder}>
-            <p>Pick an activity above to try it.</p>
-          </div>
-        </div>
       )}
-    </>
+    </div>
   );
 }

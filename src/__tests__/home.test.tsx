@@ -23,8 +23,8 @@ it("offers a signed-out lab with tabbed playable activities and library, teacher
   const tabs = within(lab).getAllByRole("tab");
   expect(tabs).toHaveLength(4);
   for (const tab of tabs) expect(tab).toHaveAttribute("aria-selected", "false");
-  expect(within(lab).getByRole("tabpanel")).toBeVisible();
-  expect(within(within(lab).getByRole("tabpanel")).getByText("Pick an activity above to try it.")).toBeVisible();
+  expect(within(lab).queryByRole("tabpanel")).toBeNull();
+  expect(within(lab).queryByText(/Pick an activity above/)).toBeNull();
   expect(within(lab).queryByRole("radio", { name: "Circle" })).toBeNull();
 
   await user.click(screen.getByRole("tab", { name: /Shape trail/i }));
@@ -34,7 +34,7 @@ it("offers a signed-out lab with tabbed playable activities and library, teacher
 
   await user.click(screen.getByRole("tab", { name: /Shape trail/i }));
   expect(within(lab).queryByRole("radio", { name: "Circle" })).toBeNull();
-  expect(within(within(lab).getByRole("tabpanel")).getByText("Pick an activity above to try it.")).toBeVisible();
+  expect(within(lab).queryByRole("tabpanel")).toBeNull();
 
   expect(within(document.getElementById("guidance")!).getByRole("link", { name: "Browse courses" })).toHaveAttribute("href", "/courses");
   const ids = [...container.querySelectorAll("[id]")].map(el => el.id);

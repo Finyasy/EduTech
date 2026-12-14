@@ -61,7 +61,7 @@
 .pathName + span { display: block; font-size: .9rem; }
 .labPanel { min-height: 450px; margin-top: 1.5rem; scroll-margin-top: 1rem; }
 .labPanelGrid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(1.5rem, 6vw, 6rem); align-items: start; min-height: 450px; }
-.labPlaceholder { display: flex; align-items: center; justify-content: center; min-height: 450px; border: 1px dashed var(--line); border-radius: 1rem; padding: 2rem; text-align: center; font-size: 1.05rem; }
+.playerZone {}
 .lockedBadge { display: inline-flex; align-items: center; gap: .35rem; margin-top: .7rem; margin-left: .5rem; border-radius: 2rem; padding: .25rem .7rem; background: var(--ink); color: white; font-size: .8rem; font-weight: 700; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .kicker { font-size: .78rem; font-weight: 750; text-transform: uppercase; letter-spacing: .12em; }
