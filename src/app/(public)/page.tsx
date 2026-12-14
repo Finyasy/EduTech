@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Apple, ArrowDown, ArrowDownRight, Asterisk, Footprints, Shapes, Workflow } from "lucide-react";
 import ActivityExperiment from "@/features/discovery-lab/components/ActivityExperiment";
-import PatternBoard from "@/features/discovery-lab/components/PatternBoard";
 import DiscoveryLabPreview from "@/components/public/DiscoveryLabPreview";
 import { activities } from "@/features/discovery-lab/content/activities";
 import s from "@/features/discovery-lab/lab.module.css";
@@ -46,30 +46,35 @@ export default function HomePage() {
       </header>
       <main id="main" tabIndex={-1} className={s.main}>
         <section className={s.hero} aria-labelledby="hero-title">
-          <div>
+          <div className={s.heroText}>
             <h1 id="hero-title">Small discoveries. Extraordinary possibilities.</h1>
             <p>SomaSpark helps children explore mathematics, computational thinking, coding and AI literacy by noticing, making and explaining — through play, not memorisation.</p>
             <a className={s.button} href="#activities">Choose an activity <ArrowDown aria-hidden="true" size={18} /></a>
           </div>
-          <div className={s.art}><PatternBoard /></div>
+          <Image src="/images/hero-kids.jpg" width={1200} height={800} className={s.heroImage} priority sizes="(max-width: 768px) 100vw, 1000px" alt="Children laughing around a laptop under a tree" />
         </section>
 
         <section id="pathways" tabIndex={-1} aria-labelledby="pathways-title" className={s.landingSection}>
-          <p className={s.kicker}>Pathways</p>
-          <h2 id="pathways-title">Start where curiosity leads</h2>
-          <p className={s.sectionIntro}>These stages are readiness-based starting points, not rigid eligibility. Choose any path, return to a simpler example whenever it helps, and move on when a learner is ready.</p>
-          <ul className={s.pathwayGrid}>
-            {pathways.map((pathway) => (
-              <li key={pathway.stage}>
-                <a href="#activities" data-path={pathway.path} className={s.pathwayCard}>
-                  <span className={s.cardStage}>{pathway.stage}</span>
-                  <span className={s.cardTitle}>{pathway.title}</span>
-                  <span className={s.cardBody}>{pathway.body}</span>
-                  <span className={s.cardAction} aria-hidden="true">See the activities ↓</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          <div className={s.splitGrid}>
+            <div>
+              <p className={s.kicker}>Pathways</p>
+              <h2 id="pathways-title">Start where curiosity leads</h2>
+              <p className={s.sectionIntro}>These stages are readiness-based starting points, not rigid eligibility. Choose any path, return to a simpler example whenever it helps, and move on when a learner is ready.</p>
+              <ul className={s.pathwayGrid}>
+                {pathways.map((pathway) => (
+                  <li key={pathway.stage}>
+                    <a href="#activities" data-path={pathway.path} className={s.pathwayCard}>
+                      <span className={s.cardStage}>{pathway.stage}</span>
+                      <span className={s.cardTitle}>{pathway.title}</span>
+                      <span className={s.cardBody}>{pathway.body}</span>
+                      <span className={s.cardAction} aria-hidden="true">See the activities ↓</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <Image src="/images/mat-kids.jpg" width={800} height={1200} className={s.sectionImage} sizes="(max-width: 768px) 100vw, 50vw" alt="Two children sharing a tablet against a woven mat" />
+          </div>
         </section>
 
         <section id="domains" tabIndex={-1} aria-labelledby="domains-title" className={s.landingSection}>
@@ -119,19 +124,24 @@ export default function HomePage() {
         </section>
 
         <section id="guidance" tabIndex={-1} aria-labelledby="guidance-title" className={s.landingSection}>
-          <p className={s.kicker}>Guidance</p>
-          <h2 id="guidance-title">For parents, caregivers and educators</h2>
-          <div className={s.howGrid}>
-            <div className={s.howPanel}>
-              <h3>Play together</h3>
-              <p>Sit beside the learner, talk through predictions, and follow their lead. For children under three, a caregiver leads the paper-and-pointing game away from the screen.</p>
-            </div>
-            <div className={s.howPanel}>
-              <h3>Private by design</h3>
-              <p>The Discovery Lab needs no account and no database. Attempts stay in browser memory only, nothing is saved or sent, and wrong answers are a normal part of trying.</p>
+          <div className={s.splitGrid}>
+            <Image src="/images/caregiver-kids.jpg" width={1200} height={800} className={s.sectionImage} sizes="(max-width: 768px) 100vw, 50vw" alt="Caregiver and child smiling together with a laptop" />
+            <div>
+              <p className={s.kicker}>Guidance</p>
+              <h2 id="guidance-title">For parents, caregivers and educators</h2>
+              <div className={s.howGrid}>
+                <div className={s.howPanel}>
+                  <h3>Play together</h3>
+                  <p>Sit beside the learner, talk through predictions, and follow their lead. For children under three, a caregiver leads the paper-and-pointing game away from the screen.</p>
+                </div>
+                <div className={s.howPanel}>
+                  <h3>Private by design</h3>
+                  <p>The Discovery Lab needs no account and no database. Attempts stay in browser memory only, nothing is saved or sent, and wrong answers are a normal part of trying.</p>
+                </div>
+              </div>
+              <p className={s.sectionIntro}>Educators can plan around the same activities with classroom materials. <Link href="/courses" prefetch={false} className={s.textLink}>Browse courses</Link> in the course library.</p>
             </div>
           </div>
-          <p className={s.sectionIntro}>Educators can plan around the same activities with classroom materials. <Link href="/courses" prefetch={false} className={s.textLink}>Browse courses</Link> in the course library.</p>
         </section>
         <section id="activities" aria-labelledby="activities-title" tabIndex={-1} className={s.directory}>
           <h2 id="activities-title">Pick your starting point</h2>
@@ -163,7 +173,8 @@ export default function HomePage() {
             <ActivityExperiment activity={activity} />
           </section>
         ))}
-        <section id="invitation" tabIndex={-1} aria-labelledby="invitation-title" className={s.landingSection}>
+        <section id="invitation" tabIndex={-1} aria-labelledby="invitation-title" className={`${s.landingSection} ${s.invitation}`}>
+          <Image src="/images/community-kids.jpg" width={1200} height={600} className={s.bannerImage} sizes="100vw" alt="Children gathered around a laptop outside a traditional homestead" />
           <p className={s.kicker}>Begin</p>
           <h2 id="invitation-title">Start with a small discovery</h2>
           <p className={s.sectionIntro}>Pick any activity, make a prediction together, and see what happens. There is no score to protect and no wrong way to begin.</p>
