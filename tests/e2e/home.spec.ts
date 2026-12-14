@@ -11,24 +11,24 @@ test("a signed-out visitor can choose a pathway, play by keyboard and reset", as
 
   await page.locator('#pathways a[href="#build"]').click();
   await expect(page).toHaveURL(/#build$/);
-  const panel = page.getByRole("tabpanel", { name: "Number machine" });
+  const panel = page.getByRole("tabpanel", { name: /Number machine/i });
   await expect(panel).toBeVisible();
   await expect(page.getByRole("tab", { name: /Number machine/i })).toHaveAttribute("data-locked", "true");
   await expect(page.getByRole("tab", { name: /Number machine/i })).toContainText("Locked");
 
   await page.getByRole("tab", { name: /Number steps/i }).hover();
-  await expect(page.getByRole("tabpanel", { name: "Number machine" })).toBeVisible();
+  await expect(page.getByRole("tabpanel", { name: /Number machine/i })).toBeVisible();
 
   await page.getByRole("tab", { name: /Number machine/i }).click();
   await page.getByRole("tab", { name: /Apple sorter/i }).hover();
-  await expect(page.getByRole("tabpanel", { name: "Apple sorter" })).toBeVisible();
+  await expect(page.getByRole("tabpanel", { name: /Apple sorter/i })).toBeVisible();
 
   await page.locator('#guidance a[href="/courses"]').click();
   await expect(page).toHaveURL(/\/courses$/);
   await page.goto("/");
 
   await page.getByRole("tab", { name: /Shape trail/i }).click();
-  const trail = page.getByRole("tabpanel", { name: "Shape trail" });
+  const trail = page.getByRole("tabpanel", { name: /Shape trail/i });
   await trail.getByRole("radio", { name: "Circle" }).focus();
   await page.keyboard.press("Tab");
   await expect(trail.getByRole("button", { name: "Check answer" })).toBeFocused();
@@ -60,7 +60,7 @@ test("a touch tap selects and locks an activity", async ({ browser }) => {
   await page.goto("/");
   await page.getByRole("tab", { name: /Number machine/i }).scrollIntoViewIfNeeded();
   await page.getByRole("tab", { name: /Number machine/i }).tap();
-  await expect(page.getByRole("tabpanel", { name: "Number machine" })).toBeVisible();
+  await expect(page.getByRole("tabpanel", { name: /Number machine/i })).toBeVisible();
   await expect(page.getByRole("tab", { name: /Number machine/i })).toContainText("Locked");
   await context.close();
 });

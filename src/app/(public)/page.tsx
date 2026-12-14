@@ -28,7 +28,7 @@ const domains = [
 export default function HomePage() {
   return (
     <div className={s.home}>
-      <a className={s.skip} href="#lab-preview">Skip to Discovery Lab</a>
+      <a className={s.skip} href="#main">Skip to main content</a>
       <header className={s.header}>
         <div className={s.bar}>
           <Link href="/" className={s.brand} prefetch={false}><Asterisk aria-hidden="true" />SomaSpark</Link>
@@ -37,6 +37,7 @@ export default function HomePage() {
             <a href="#lab-preview">Discovery Lab</a>
             <Link href="/courses" prefetch={false}>Course library</Link>
             <Link href="/teach" prefetch={false}>For teachers</Link>
+            <a href="#guidance">For families</a>
             <Link className={s.signIn} href="/sign-in" prefetch={false}>Sign in</Link>
           </nav>
         </div>
@@ -141,11 +142,14 @@ export default function HomePage() {
           </div>
         </section>
         <section id="invitation" tabIndex={-1} aria-labelledby="invitation-title" className={`${s.landingSection} ${s.invitation}`}>
-          <Image src="/images/community-kids.jpg" width={1200} height={600} className={s.bannerImage} sizes="100vw" alt="Children gathered around a laptop outside a traditional homestead" />
-          <p className={s.kicker}>Begin</p>
-          <h2 id="invitation-title">Start with a small discovery</h2>
-          <p className={s.sectionIntro}>Pick any activity, make a prediction together, and see what happens. There is no score to protect and no wrong way to begin.</p>
-          <a className={s.button} href="#discover">Start with Discover <ArrowDown aria-hidden="true" size={18} /></a>
+          <Image src="/images/community-kids.jpg" fill alt="" sizes="100vw" className={s.invitationBg} />
+          <div className={s.invitationScrim} aria-hidden="true" />
+          <div className={s.invitationContent}>
+            <p className={s.kicker}>Begin</p>
+            <h2 id="invitation-title">Start with a small discovery</h2>
+            <p className={s.sectionIntro}>Pick any activity, make a prediction together, and see what happens. There is no score to protect and no wrong way to begin.</p>
+            <a className={s.button} href="#discover">Start with Discover <ArrowDown aria-hidden="true" size={18} /></a>
+          </div>
         </section>
       </main>
       <footer className={s.footer}><span>SomaSpark Discovery Lab</span><a href="#lab-preview">Back to Discovery Lab ↑</a></footer>

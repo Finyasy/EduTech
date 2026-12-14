@@ -46,9 +46,16 @@
 .splitGrid > * { min-width: 0; }
 .splitGrid .pathwayGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .sectionImage { width: 100%; height: auto; max-height: 600px; border-radius: 1.5rem; object-fit: cover; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
-.bannerImage { width: 100%; height: auto; max-height: 400px; object-fit: cover; border-radius: 1.5rem; margin-bottom: 2.5rem; }
-.invitation { text-align: center; }
-.invitation .sectionIntro { margin-inline: auto; }
+.invitation { position: relative; overflow: hidden; color: #fffdf7; min-height: 400px; display: flex; align-items: center; justify-content: center; text-align: center; }
+.invitationBg { object-fit: cover; z-index: 0; }
+.invitationScrim { position: absolute; inset: 0; z-index: 1; background: rgba(20, 46, 41, 0.78); }
+.invitationContent { position: relative; z-index: 2; padding-block: clamp(2rem, 5vw, 4rem); max-width: 52rem; margin-inline: auto; }
+.invitation h2 { color: #fffdf7; }
+.invitation .sectionIntro { margin-inline: auto; color: #f4efe2; }
+.invitation .kicker { color: #f4efe2; }
+.invitation .kicker::before { border-top-color: #f9e5aa; }
+.invitation .button { background: #fffdf7; color: var(--ink); }
+.invitation .button:hover { background: #e9e4d4; }
 .tile { width: 2.8rem; height: 2.8rem; display: grid; place-items: center; border-radius: .8rem; background: var(--wash); }
 .pathName { display: block; text-transform: capitalize; font: 650 1.1rem var(--font-display); }
 .pathName + span { display: block; font-size: .9rem; }
@@ -58,7 +65,6 @@
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .kicker { font-size: .78rem; font-weight: 750; text-transform: uppercase; letter-spacing: .12em; }
 .kicker::before { content: ""; display: inline-block; width: 1.4rem; border-top: .32rem solid var(--edge); vertical-align: middle; margin-right: .5rem; }
-.brief h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 500; letter-spacing: -.04em; line-height: 1.05; font-size: clamp(1.9rem, 3.2vw, 2.9rem); margin-block: .65rem 1rem; }
 .brief > p + p { margin-top: .55rem; }
 .brief details { margin-top: 1rem; }
 .brief summary { display: list-item; width: fit-content; min-height: 44px; padding-block: .55rem; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; font-weight: 650; }

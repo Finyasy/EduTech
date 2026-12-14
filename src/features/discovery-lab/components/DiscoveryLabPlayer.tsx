@@ -110,16 +110,13 @@ export default function DiscoveryLabPlayer({ activities }: { activities: readonl
       <div
         role="tabpanel"
         id="lab-panel"
-        aria-labelledby={`${shown.id}-title`}
+        aria-labelledby={`tab-${shown.id}`}
         tabIndex={0}
         data-path={shown.id}
         className={s.labPanel}
       >
         <div className={s.labPanelGrid} key={shown.id}>
           <div className={s.brief}>
-            <p className={s.kicker}>{shown.id}</p>
-            <h3 id={`${shown.id}-title`}>{shown.title}</h3>
-            <p>{shown.objective}</p>
             <p id={`${shown.id}-instruction`}>{shown.instruction}</p>
             {shown.id === "discover" && <p>For children under three, a caregiver can lead the paper-and-pointing game below, away from the screen.</p>}
             <details><summary>Try it away from the screen</summary><p>{shown.extension}</p></details>

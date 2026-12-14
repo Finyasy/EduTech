@@ -10,7 +10,7 @@ it("offers a signed-out lab with tabbed playable activities and library, teacher
   expect(screen.getByRole("heading", { level: 2, name: "Discovery Lab" })).toBeVisible();
   const cta = screen.getByRole("link", { name: "Choose an activity" });
   expect(cta).toHaveAttribute("href", "#lab-preview");
-  expect(screen.getByRole("link", { name: "Skip to Discovery Lab" })).toHaveAttribute("href", "#lab-preview");
+  expect(screen.getByRole("link", { name: "Skip to main content" })).toHaveAttribute("href", "#main");
   for (const id of ["pathways", "domains", "how-learning-happens", "lab-preview", "guidance", "invitation"]) {
     expect(document.getElementById(id)).not.toBeNull();
   }
@@ -44,5 +44,6 @@ it("offers a signed-out lab with tabbed playable activities and library, teacher
   expect(new Set(ids).size).toBe(ids.length);
   expect(screen.getByRole("link", { name: "Course library" })).toHaveAttribute("href", "/courses");
   expect(screen.getByRole("link", { name: "For teachers" })).toHaveAttribute("href", "/teach");
+  expect(screen.getByRole("link", { name: "For families" })).toHaveAttribute("href", "#guidance");
   expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/sign-in");
 });
