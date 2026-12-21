@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } fr
 import { Apple, Footprints, Lock, Shapes, Workflow } from "lucide-react";
 import ActivityExperiment from "./ActivityExperiment";
 import type { Activity } from "../types";
+import { effectiveActivityIds, type GuardrailProfile } from "../guardrails/schema";
 import s from "../lab.module.css";
 
 const icons = { discover: Shapes, explore: Footprints, build: Workflow, create: Apple } as const;
@@ -17,13 +18,28 @@ function isActivityId(value: string): value is ActivityId {
  * Tabbed Discovery Lab player. Hovering a card previews its activity
  * in a panel below; click or tap locks it, and the panel hides when idle.
  */
-export default function DiscoveryLabPlayer({ activities }: { activities: readonly Activity[] }) {
+export default function DiscoveryLabPlayer({ activities, guardrails }: { activities: readonly Activity[]; guardrails?: GuardrailProfile }) {
   const [hoverId, setHoverId] = useState<ActivityId | null>(null);
   const [lockedId, setLockedId] = useState<ActivityId | null>(null);
+  const [sessionNoteDismissed, setSessionNoteDismissed] = useState(false);
+  const [sessionElapsed, setSessionElapsed] = useState(false);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
+  const allowedIds = guardrails ? effectiveActivityIds(guardrails) : null;
+  const effectiveIds = allowedIds && allowedIds.length > 0 ? allowedIds : null;
+  const visibleActivities = effectiveIds
+    ? activities.filter((activity) => effectiveIds.includes(activity.id))
+    : activities;
+  const emptyNote = allowedIds !== null && allowedIds.length === 0;
+
   const shownId = lockedId ?? hoverId;
-  const shown = shownId ? activities.find((activity) => activity.id === shownId) : undefined;
+  const shown = shownId ? visibleActivities.find((activity) => activity.id === shownId) : undefined;
+
+  useEffect(() => {
+    if (!guardrails) return;
+    const timer = window.setTimeout(() => setSessionElapsed(true), guardrails.sessionMinutes * 60_000);
+    return () => window.clearTimeout(timer);
+  }, [guardrails]);
 
   useEffect(() => {
     function selectFromHash() {
@@ -58,10 +74,10 @@ export default function DiscoveryLabPlayer({ activities }: { activities: readonl
 
   function moveTab(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     let next: number | null = null;
-    if (event.key === "ArrowRight") next = (index + 1) % activities.length;
-    if (event.key === "ArrowLeft") next = (index - 1 + activities.length) % activities.length;
+    if (event.key === "ArrowRight") next = (index + 1) % visibleActivities.length;
+    if (event.key === "ArrowLeft") next = (index - 1 + visibleActivities.length) % visibleActivities.length;
     if (event.key === "Home") next = 0;
-    if (event.key === "End") next = activities.length - 1;
+    if (event.key === "End") next = visibleActivities.length - 1;
     if (next === null) return;
     event.preventDefault();
     tabRefs.current[next]?.focus();
@@ -76,7 +92,7 @@ export default function DiscoveryLabPlayer({ activities }: { activities: readonl
   return (
     <div className={s.playerZone} onPointerLeave={leaveZone}>
       <div role="tablist" aria-label="Discovery Lab activities" className={s.previewGrid}>
-        {activities.map((activity, index) => {
+        {visibleActivities.map((activity, index) => {
           const Icon = icons[activity.id];
           const locked = lockedId === activity.id;
           return (
@@ -110,6 +126,17 @@ export default function DiscoveryLabPlayer({ activities }: { activities: readonl
 
       <p className={s.srOnly} aria-live="polite">{announcement}</p>
 
+      {emptyNote && (
+        <p role="status" className={s.note}>Saved settings show no activities — showing all four.</p>
+      )}
+
+      {guardrails && sessionElapsed && !sessionNoteDismissed && (
+        <p role="status" className={s.note}>
+          You have been exploring for {guardrails.sessionMinutes} minutes. This is a suggestion, not a limit — take a break whenever it suits you.{" "}
+          <button type="button" className={s.reset} onClick={() => setSessionNoteDismissed(true)}>Dismiss</button>
+        </p>
+      )}
+
       {shown && (
         <div
           role="tabpanel"
@@ -133,7 +160,7 @@ export default function DiscoveryLabPlayer({ activities }: { activities: readonl
               {shown.id === "discover" && <p>For children under three, a caregiver can lead the paper-and-pointing game below, away from the screen.</p>}
               <details><summary>Try it away from the screen</summary><p>{shown.extension}</p></details>
             </div>
-            <ActivityExperiment key={shown.id} activity={shown} />
+            <ActivityExperiment key={shown.id} activity={shown} hintPolicy={guardrails?.hintPolicy} />
           </div>
         </div>
       )}

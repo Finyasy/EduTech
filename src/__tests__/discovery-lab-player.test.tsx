@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import DiscoveryLabPlayer from "@/features/discovery-lab/components/DiscoveryLabPlayer";
 import { activities } from "@/features/discovery-lab/content/activities";
+import { GuardrailProfileSchema } from "@/features/discovery-lab/guardrails/schema";
 
 function playerZone() {
   return screen.getByRole("tablist").parentElement!;
@@ -101,5 +102,40 @@ describe("DiscoveryLabPlayer tabs", () => {
     const tab = screen.getByRole("tab", { name: /Number machine/i });
     expect(tab).toHaveAttribute("data-locked", "true");
     expect(within(tab).getByText("Locked")).toBeVisible();
+  });
+
+  it("renders only the tabs a guardrail profile allows", async () => {
+    const user = userEvent.setup();
+    const guardrails = GuardrailProfileSchema.parse({ allowedActivityKinds: ["explore"] });
+    render(<DiscoveryLabPlayer activities={activities} guardrails={guardrails} />);
+
+    expect(screen.getAllByRole("tab")).toHaveLength(1);
+    expect(screen.getByRole("tab", { name: /Number steps/i })).toBeVisible();
+    expect(screen.queryByRole("tab", { name: /Shape trail/i })).toBeNull();
+
+    await user.click(screen.getByRole("tab", { name: /Number steps/i }));
+    expect(screen.getByRole("radio", { name: "10" })).toBeVisible();
+  });
+
+  it("hides the hint button when hintPolicy is off", async () => {
+    const user = userEvent.setup();
+    const guardrails = GuardrailProfileSchema.parse({ hintPolicy: "off" });
+    render(<DiscoveryLabPlayer activities={activities} guardrails={guardrails} />);
+
+    await user.click(screen.getByRole("tab", { name: /Shape trail/i }));
+    expect(screen.queryByRole("button", { name: "Need a hint?" })).toBeNull();
+  });
+
+  it("shows the hint button only after an attempt when hintPolicy is on-request", async () => {
+    const user = userEvent.setup();
+    const guardrails = GuardrailProfileSchema.parse({ hintPolicy: "on-request" });
+    render(<DiscoveryLabPlayer activities={activities} guardrails={guardrails} />);
+
+    await user.click(screen.getByRole("tab", { name: /Shape trail/i }));
+    expect(screen.queryByRole("button", { name: "Need a hint?" })).toBeNull();
+
+    await user.click(screen.getByRole("radio", { name: "Square" }));
+    await user.click(screen.getByRole("button", { name: "Check answer" }));
+    expect(screen.getByRole("button", { name: "Need a hint?" })).toBeVisible();
   });
 });

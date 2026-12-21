@@ -75,14 +75,17 @@ function ActivityControls({ activity }: { activity: Activity }) {
   }
 }
 
-export default function ActivityExperiment({ activity }: { activity: Activity }) {
+export default function ActivityExperiment({ activity, hintPolicy = "always" }: { activity: Activity; hintPolicy?: "always" | "on-request" | "off" }) {
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [hintsShown, setHintsShown] = useState(0);
+  const [attemptedOnce, setAttemptedOnce] = useState(false);
   const hints = activity.hints;
   const nextHint = hintsShown < hints.length ? hints[hintsShown] : null;
+  const hintButtonVisible = hintPolicy === "always" || (hintPolicy === "on-request" && attemptedOnce);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setAttemptedOnce(true);
     const form = new FormData(event.currentTarget);
     switch (activity.id) {
       case "discover":
@@ -101,7 +104,7 @@ export default function ActivityExperiment({ activity }: { activity: Activity })
   }
 
   return (
-    <form className={s.experiment} aria-describedby={`${activity.id}-instruction`} onSubmit={submit} onReset={() => { setFeedback(null); setHintsShown(0); }} onChange={() => setFeedback(null)}>
+    <form className={s.experiment} aria-describedby={`${activity.id}-instruction`} onSubmit={submit} onReset={() => { setFeedback(null); setHintsShown(0); setAttemptedOnce(false); }} onChange={() => setFeedback(null)}>
       <ActivityControls activity={activity} />
       <div className={s.actions}>
         <button className={s.button} type="submit">
@@ -120,7 +123,7 @@ export default function ActivityExperiment({ activity }: { activity: Activity })
             ))}
           </ol>
         )}
-        {nextHint && (
+        {nextHint && hintButtonVisible && (
           <button
             type="button"
             className={s.hintButton}
