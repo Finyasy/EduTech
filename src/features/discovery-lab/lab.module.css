@@ -102,6 +102,14 @@
 .reset { min-height: 44px; padding-inline: .6rem; text-decoration: underline; text-underline-offset: .18em; }
 .feedback:not(:empty) { border-left: .25rem solid var(--edge); margin-top: 1rem; padding: .65rem .85rem; background: var(--wash); }
 .note { margin-top: 1rem; font-size: .92rem; }
+.hints { margin-top: 1rem; }
+.hintList { margin: 0 0 .75rem; padding-left: 1.2rem; display: grid; gap: .5rem; }
+.hintList li { padding: .55rem .7rem; background: var(--wash); border-left: .25rem solid var(--edge); border-radius: .35rem; }
+.hintLabel { font-weight: 700; }
+.hintButton { min-height: 44px; padding-inline: .6rem; font-weight: 650; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
+.briefStory { margin-bottom: 1rem; }
+.briefStory summary { display: list-item; width: fit-content; min-height: 44px; padding-block: .55rem; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; font-weight: 650; }
+.briefStory p { margin-top: .5rem; }
 .landingSection { --edge: #4d7364; --wash: #cae2d3; padding-block: clamp(1rem, 2vw, 1.75rem); border-bottom: 1px solid var(--line); }
 .labPreviewTight { padding-bottom: clamp(.75rem, 1.5vw, 1.25rem); }
 .landingSection h2 { font-size: clamp(2rem, 3.6vw, 3.2rem); margin-block: .65rem 1rem; }

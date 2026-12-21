@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import ActivityExperiment from "@/features/discovery-lab/components/ActivityExperiment";
+import DiscoveryLabPlayer from "@/features/discovery-lab/components/DiscoveryLabPlayer";
 import { activities } from "@/features/discovery-lab/content/activities";
 import { checkNumber, checkShape, runSequence, testExamples } from "@/features/discovery-lab/lib/evaluate";
 
@@ -51,5 +52,73 @@ describe("activity controls and feedback", () => {
     await user.click(screen.getByRole("button", { name: "Start again" }));
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
     for (const option of screen.getAllByRole(role)) expect(option).not.toBeChecked();
+  });
+});
+
+describe("three-tier hints", () => {
+  it("reveals hints one tier at a time in order", async () => {
+    const user = userEvent.setup();
+    render(<ActivityExperiment activity={explore} />);
+
+    expect(screen.queryByText("Hint 1")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Need a hint?" }));
+    expect(screen.getByText("Hint 1")).toBeVisible();
+    expect(screen.queryByText("Hint 2")).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Show hint 2" }));
+    expect(screen.getByText("Hint 2")).toBeVisible();
+    expect(screen.queryByText("Hint 3")).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Show hint 3" }));
+    expect(screen.getByText("Hint 3")).toBeVisible();
+    expect(screen.queryByRole("button", { name: /hint/i })).toBeNull();
+  });
+
+  it("never states the answer in the final hint", () => {
+    expect(discover.hints[2]).not.toMatch(/\bCircle\b/);
+    expect(explore.hints[2]).not.toMatch(/\b10\b/);
+    expect(build.hints[2]).not.toMatch(/10/);
+    expect(create.hints[2]).not.toMatch(/green|yellow/i);
+  });
+
+  it("does not clear or penalise feedback when a hint is shown", async () => {
+    const user = userEvent.setup();
+    render(<ActivityExperiment activity={discover} />);
+
+    await user.click(screen.getByRole("radio", { name: "Square" }));
+    await user.click(screen.getByRole("button", { name: "Check answer" }));
+    expect(screen.getByRole("status")).toHaveTextContent(/try this/i);
+
+    await user.click(screen.getByRole("button", { name: "Need a hint?" }));
+    expect(screen.getByRole("status")).toHaveTextContent(/try this/i);
+    expect(screen.getByText("Hint 1")).toBeVisible();
+  });
+
+  it("resets the hint ladder with the form", async () => {
+    const user = userEvent.setup();
+    render(<ActivityExperiment activity={discover} />);
+
+    await user.click(screen.getByRole("button", { name: "Need a hint?" }));
+    expect(screen.getByText("Hint 1")).toBeVisible();
+
+    await user.click(screen.getByRole("button", { name: "Start again" }));
+    expect(screen.queryByText("Hint 1")).toBeNull();
+    expect(screen.getByRole("button", { name: "Need a hint?" })).toBeVisible();
+  });
+});
+
+describe("narrative brief", () => {
+  it("is collapsed by default and skippable in the player", async () => {
+    const user = userEvent.setup();
+    render(<DiscoveryLabPlayer activities={activities} />);
+
+    await user.click(screen.getByRole("tab", { name: /Shape trail/i }));
+    const summary = screen.getByText(/Story brief:/i);
+    expect(summary).toBeVisible();
+    const details = summary.closest("details")!;
+    expect(details.open).toBe(false);
+
+    await user.click(summary);
+    expect(details.open).toBe(true);
   });
 });

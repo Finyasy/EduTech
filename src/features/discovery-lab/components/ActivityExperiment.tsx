@@ -77,6 +77,9 @@ function ActivityControls({ activity }: { activity: Activity }) {
 
 export default function ActivityExperiment({ activity }: { activity: Activity }) {
   const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [hintsShown, setHintsShown] = useState(0);
+  const hints = activity.hints;
+  const nextHint = hintsShown < hints.length ? hints[hintsShown] : null;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -98,7 +101,7 @@ export default function ActivityExperiment({ activity }: { activity: Activity })
   }
 
   return (
-    <form className={s.experiment} aria-describedby={`${activity.id}-instruction`} onSubmit={submit} onReset={() => setFeedback(null)} onChange={() => setFeedback(null)}>
+    <form className={s.experiment} aria-describedby={`${activity.id}-instruction`} onSubmit={submit} onReset={() => { setFeedback(null); setHintsShown(0); }} onChange={() => setFeedback(null)}>
       <ActivityControls activity={activity} />
       <div className={s.actions}>
         <button className={s.button} type="submit">
@@ -109,6 +112,24 @@ export default function ActivityExperiment({ activity }: { activity: Activity })
       <p className={s.feedback} role="status" aria-atomic="true">
         {feedback && <><strong>{feedback.correct ? "You found it! " : "Try this. "}</strong>{feedback.message}</>}
       </p>
+      <div className={s.hints}>
+        {hintsShown > 0 && (
+          <ol className={s.hintList}>
+            {hints.slice(0, hintsShown).map((hint, i) => (
+              <li key={i}><span className={s.hintLabel}>Hint {i + 1}</span> {hint}</li>
+            ))}
+          </ol>
+        )}
+        {nextHint && (
+          <button
+            type="button"
+            className={s.hintButton}
+            onClick={() => setHintsShown((n) => n + 1)}
+          >
+            {hintsShown === 0 ? "Need a hint?" : `Show hint ${hintsShown + 1}`}
+          </button>
+        )}
+      </div>
     </form>
   );
 }

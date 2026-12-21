@@ -121,6 +121,14 @@ export default function DiscoveryLabPlayer({ activities }: { activities: readonl
         >
           <div className={s.labPanelGrid} key={shown.id}>
             <div className={s.brief}>
+              {shown.narrative && (
+                <details className={s.briefStory}>
+                  <summary>Story brief: {shown.narrative.mission}</summary>
+                  <p><strong>Mission:</strong> {shown.narrative.mission}</p>
+                  <p><strong>Goal:</strong> {shown.narrative.goal}</p>
+                  <p>{shown.narrative.context}</p>
+                </details>
+              )}
               <p id={`${shown.id}-instruction`}>{shown.instruction}</p>
               {shown.id === "discover" && <p>For children under three, a caregiver can lead the paper-and-pointing game below, away from the screen.</p>}
               <details><summary>Try it away from the screen</summary><p>{shown.extension}</p></details>
