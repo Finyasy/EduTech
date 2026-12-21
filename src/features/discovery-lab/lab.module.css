@@ -169,3 +169,10 @@
   .bar .signIn { border: 0; padding: 0; }
   .domainGrid, .previewGrid { grid-template-columns: 1fr; }
 }
+.mediaSlot { display: grid; gap: .75rem; justify-items: start; margin-top: 1rem; }
+.mediaPoster { width: 100%; max-width: 100%; height: auto; border-radius: .8rem; border: 1px solid var(--line); background: var(--wash); }
+.mediaPlay { min-height: 44px; padding-inline: 1rem; border-radius: 2rem; background: var(--ink); color: white; font-weight: 650; cursor: pointer; }
+.mediaFallback { padding: .65rem .85rem; border-left: .25rem solid var(--edge); background: var(--wash); border-radius: .35rem; }
+.mediaTranscript { width: 100%; }
+.mediaTranscript summary { display: list-item; width: fit-content; min-height: 44px; padding-block: .55rem; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; font-weight: 650; }
+.mediaTranscript p { margin-top: .5rem; }
